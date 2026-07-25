@@ -19,7 +19,7 @@ def registration_data(**overrides: object) -> dict[str, object]:
 def test_registration_normalizes_text_fields() -> None:
     registration = UserRegistration.model_validate(
         registration_data(
-            username="  alice  ",
+            username="  ALICE  ",
             email="  ALICE@EXAMPLE.COM  ",
             display_name="  Alice Example  ",
         )
@@ -45,6 +45,12 @@ def test_registration_rejects_invalid_username_length(username: str) -> None:
 def test_registration_rejects_invalid_email() -> None:
     with pytest.raises(ValidationError):
         UserRegistration.model_validate(registration_data(email="not-an-email"))
+
+
+@pytest.mark.parametrize("username", ["alice!", "alice@example", "alice space"])
+def test_registration_rejects_invalid_username_characters(username: str) -> None:
+    with pytest.raises(ValidationError):
+        UserRegistration.model_validate(registration_data(username=username))
 
 
 @pytest.mark.parametrize("password", ["short", "a" * 129])
