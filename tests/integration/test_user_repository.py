@@ -76,6 +76,66 @@ def test_get_by_email_returns_created_user(db_session: Session) -> None:
     assert found_user.id == created_user.id
 
 
+def test_get_by_username_or_email_returns_created_user_by_username(
+    db_session: Session,
+) -> None:
+    repository = UserRepository(db_session)
+    created_user = repository.add(
+        username="diana",
+        email="diana@example.com",
+        password_hash="hashed-password",
+    )
+
+    found_user = repository.get_by_username_or_email("diana")
+
+    assert found_user is not None
+    assert found_user.id == created_user.id
+
+
+def test_get_by_username_or_email_returns_created_user_by_email(
+    db_session: Session,
+) -> None:
+    repository = UserRepository(db_session)
+    created_user = repository.add(
+        username="eric",
+        email="eric@example.com",
+        password_hash="hashed-password",
+    )
+
+    found_user = repository.get_by_username_or_email("eric@example.com")
+
+    assert found_user is not None
+    assert found_user.id == created_user.id
+
+
+def test_get_by_username_or_email_returns_none_when_user_does_not_exist(
+    db_session: Session,
+) -> None:
+    repository = UserRepository(db_session)
+
+    assert repository.get_by_username_or_email("missing@example.com") is None
+
+
+def test_get_by_id_returns_created_user(db_session: Session) -> None:
+    repository = UserRepository(db_session)
+    created_user = repository.add(
+        username="frank",
+        email="frank@example.com",
+        password_hash="hashed-password",
+    )
+
+    found_user = repository.get_by_id(created_user.id)
+
+    assert found_user is not None
+    assert found_user.id == created_user.id
+
+
+def test_get_by_id_returns_none_when_user_does_not_exist(db_session: Session) -> None:
+    repository = UserRepository(db_session)
+
+    assert repository.get_by_id(uuid.uuid4()) is None
+
+
 @pytest.mark.parametrize(
     ("first_username", "first_email", "second_username", "second_email"),
     [

@@ -1,4 +1,6 @@
-from sqlalchemy import select
+import uuid
+
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models.user import User
@@ -14,6 +16,16 @@ class UserRepository:
 
     def get_by_email(self, email: str) -> User | None:
         statement = select(User).where(User.email == email)
+        return self.db.scalar(statement)
+
+    def get_by_username_or_email(self, identifier: str) -> User | None:
+        statement = select(User).where(
+            or_(User.username == identifier, User.email == identifier)
+        )
+        return self.db.scalar(statement)
+
+    def get_by_id(self, user_id: uuid.UUID) -> User | None:
+        statement = select(User).where(User.id == user_id)
         return self.db.scalar(statement)
 
     def add(
@@ -35,3 +47,4 @@ class UserRepository:
         self.db.flush()
         self.db.refresh(user)
         return user
+
