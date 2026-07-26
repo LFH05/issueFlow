@@ -12,6 +12,8 @@ class Settings(BaseSettings):
         "postgresql+psycopg://issueflow:issueflow@localhost:5433/test_issueflow"
     )
     secret_key: str = "development-only-change-me"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
